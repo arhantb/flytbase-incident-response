@@ -1,21 +1,32 @@
 # Live Incident Response
 
-A local prototype for sharing a drone-based incident picture. It extends the
-FlytBase Cockpit starter with incident rooms, a shared map, drone video and
-telemetry, messages, annotations, and a reviewable incident record. The drone
-simulator and control panel remain available to the operator.
+When an incident is unfolding, people need to know what is happening and how
+current their information is. I built this local prototype on the FlytBase
+Cockpit starter to explore that problem. It brings a shared map, simulated
+drone video and telemetry, messages, and a record of the incident into one
+place. The operator still uses the existing simulator and control panel.
+
+## How I approached it
+
+![A hand-drawn overview of the approach, from understanding the incident to testing and reporting gaps.](docs/approach.svg)
+
+I started with the people responding to an incident and the information they
+would need. I reused the starter's simulator, map and video, then added a shared
+incident room. An independent browser tester checked what participants could
+see against simulator data. I also introduced controlled defects to see
+whether the tester caught them, then restored the app and ran it again.
+
+The diagram is available as an [editable Excalidraw file](docs/approach.excalidraw).
 
 ## What the prototype does
 
-- An owner starts an incident, chooses drones, and creates guest and reviewer
-  invitation links. Guests join with a name and can leave. The owner closes the
-  incident, and an owner or reviewer can open the saved record.
-- Participants see simulated drone positions, their selected drone's telemetry
-  and video, and shared participant locations. Video and telemetry show their
-  freshness separately.
-- Participants can share points, lines, areas, messages and small photos.
-  Messages can address everyone or selected participants and can be
-  acknowledged. The incident record is saved locally across restarts.
+- Start an incident, choose drones, and invite guests or a reviewer. Guests
+  join with a name. After the owner closes the incident, the owner or reviewer
+  can open its saved record.
+- See simulated drones, participant locations, telemetry and video on a shared
+  picture. Video and telemetry show their freshness separately.
+- Share points, lines, areas, messages and small photos. Send messages to
+  everyone or selected participants and acknowledge them.
 
 ## Run on Windows
 
@@ -83,8 +94,8 @@ npm.cmd test
 npm.cmd run typecheck
 ```
 
-The existing test suite passed 36 tests during implementation. An independent
-browser run passed 20 exercised assertions, including video freeze and
+During implementation, the existing test suite passed 36 tests. An independent
+browser run passed 20 assertions. Those checks included video freeze and
 recovery, simulator disconnection and recovery, and a selected drone's
 coordinates against simulator state. A smaller three-check suite detected
 separately injected video-freshness and private-message visibility defects.
