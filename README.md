@@ -1,20 +1,23 @@
 # Live Incident Response
 
-When an incident is unfolding, people need to know what is happening and how
-current their information is. I built this local prototype on the FlytBase
-Cockpit starter to explore that problem. It brings a shared map, simulated
-drone video and telemetry, messages, and a record of the incident into one
-place. The operator still uses the existing simulator and control panel.
+During an incident, the drone operator might see something the people on the
+ground can't. The reverse is true too. I built this prototype to give them a
+place to share what they know.
+
+It builds on the FlytBase Cockpit starter. People can join an incident, look at
+the map and simulated drone feeds, send messages, and leave notes for someone
+who joins later. The operator still has the existing simulator and control
+panel.
 
 ## How I approached it
 
 ![A hand-drawn overview of the approach, from understanding the incident to testing and reporting gaps.](docs/approach.svg)
 
-I started with the people responding to an incident and the information they
-would need. I reused the starter's simulator, map and video, then added a shared
-incident room. An independent browser tester checked what participants could
-see against simulator data. I also introduced controlled defects to see
-whether the tester caught them, then restored the app and ran it again.
+I kept the starter's map, simulator and video and built the incident room
+around them. For testing, I used separate browser sessions and compared what
+they showed with the simulator. I also tried breaking things on purpose:
+keeping a frozen feed labelled live, for example, and showing a private
+message to the wrong person. Then I restored the app and ran the checks again.
 
 The diagram is available as an [editable Excalidraw file](docs/approach.excalidraw).
 
@@ -30,8 +33,8 @@ The diagram is available as an [editable Excalidraw file](docs/approach.excalidr
 
 ## Run on Windows
 
-The native setup uses Node.js, standalone MediaMTX and FFmpeg. Docker and WSL
-are not needed. The stack was exercised on Windows x64 with Node 20.17.0,
+You'll need Node.js, standalone MediaMTX and FFmpeg. You don't need Docker or
+WSL. I ran the stack on Windows x64 with Node 20.17.0,
 MediaMTX 1.21.0 and FFmpeg 9.1. The currently locked Cesium packages declare a
 Node 22 minimum, so Node 22 or later is the compatible choice for a new setup.
 Map tiles require an internet connection.
@@ -94,12 +97,11 @@ npm.cmd test
 npm.cmd run typecheck
 ```
 
-During implementation, the existing test suite passed 36 tests. An independent
-browser run passed 20 assertions. Those checks included video freeze and
-recovery, simulator disconnection and recovery, and a selected drone's
-coordinates against simulator state. A smaller three-check suite detected
-separately injected video-freshness and private-message visibility defects.
-The tester and its evidence are kept outside this repository.
+The existing test suite passed 36 tests. A separate browser run passed 20
+assertions, including checks for video freeze and recovery, simulator
+disconnection and recovery, and a drone's coordinates against simulator
+state. A smaller three-check suite caught the two defects mentioned above.
+The tester and its evidence are outside this repository.
 
 **This is a prototype, not a secure deployment.** The MediaMTX listener is
 directly accessible on loopback. That can bypass incident-scoped video access,
