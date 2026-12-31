@@ -5,7 +5,7 @@ export interface VideoOptions {
   apiUrl: string;
   rtspInternal: string;
   whepPublicUrl: string;
-  /** Looping clips inside the MediaMTX container; drones rotate through them by index. */
+  /** Looping clips accessible to MediaMTX; drones rotate through them by index. */
   sampleFiles: string[];
   orgId: string;
   publish: (msg: PublishMessage) => void;
@@ -49,8 +49,9 @@ export class VideoController {
   }
 
   private ffmpegCommand(deviceId: string, mode: VideoMode): string {
-    const input = `ffmpeg -re -stream_loop -1 -i ${this.sampleFile(deviceId)} -an`;
-    const out = '-f rtsp rtsp://localhost:$RTSP_PORT/$MTX_PATH';
+    const input = `ffmpeg -nostdin -hide_banner -loglevel warning -re -stream_loop -1 -i "${this.sampleFile(deviceId)}" -an`;
+    const rtspBase = this.opts.rtspInternal.replace(/\/+$/, '');
+    const out = `-f rtsp -rtsp_transport tcp "${rtspBase}/$MTX_PATH"`;
     switch (mode) {
       case 'stutter':
         return `${input} -vf fps=3 -c:v libx264 -preset ultrafast -tune zerolatency -g 6 -pix_fmt yuv420p ${out}`;

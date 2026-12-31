@@ -1,5 +1,74 @@
 export const ORG_ID = 'flytbase';
 
+export type IncidentRole = 'owner' | 'guest' | 'reviewer';
+export interface IncidentPoint { latitude: number; longitude: number }
+export interface IncidentPerson {
+  id: string;
+  name: string;
+  role: IncidentRole;
+  status: 'connected' | 'disconnected' | 'left';
+  location?: IncidentPoint & { at: number; heading?: number; movedAt: number };
+}
+export interface IncidentFeature {
+  id: string;
+  title: string;
+  kind: 'point' | 'line' | 'area';
+  points: IncidentPoint[];
+  revision: number;
+  author: string;
+}
+export interface IncidentMessage {
+  id: string;
+  author: string;
+  text: string;
+  recipients?: string[];
+  urgent: boolean;
+  at: number;
+  location?: IncidentPoint;
+  featureId?: string;
+  featureRevision?: number;
+  droneId?: string;
+  image?: string;
+  delivered: string[];
+  acknowledged: string[];
+}
+export interface IncidentEvent {
+  seq: number;
+  at: number;
+  actor: string;
+  kind: string;
+  detail: string;
+  location?: IncidentPoint;
+}
+export interface IncidentSample {
+  sourceAt: number;
+  sequence: number;
+  value: unknown;
+}
+export interface IncidentDrone {
+  id: string;
+  name: string;
+  samples: Record<string, IncidentSample>;
+  video: boolean;
+}
+export interface IncidentView {
+  id: string;
+  title: string;
+  center: IncidentPoint;
+  openedAt: number;
+  closedAt?: number;
+  now: number;
+  me: string;
+  role: IncidentRole;
+  owner: string;
+  people: IncidentPerson[];
+  features: IncidentFeature[];
+  messages: IncidentMessage[];
+  events: IncidentEvent[];
+  drones: IncidentDrone[];
+  sourceConnected: boolean;
+}
+
 export type FlightStatus = 'standby' | 'taking_off' | 'in_flight' | 'landing';
 
 export type DroneAttribute =
@@ -165,6 +234,7 @@ export interface AddDroneRequest {
 export interface PublishMessage {
   topic: string;
   payload: unknown;
+  sourceAt?: number;
 }
 
 export const CLIENT_EVENTS = {

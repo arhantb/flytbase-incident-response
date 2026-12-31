@@ -10,9 +10,10 @@ const { httpServer, sim, video } = createApp({
   videoRtspInternal: config.videoRtspInternal,
   videoWhepPublicUrl: config.videoWhepPublicUrl,
   videoSampleFiles: config.videoSampleFiles,
+  incident: process.env.INCIDENT_DATA ? { path: process.env.INCIDENT_DATA, ownerKey: process.env.INCIDENT_OWNER_KEY ?? '' } : undefined,
 });
 
-httpServer.listen(config.port, () => {
+httpServer.listen(config.port, process.env.BACKEND_HOST ?? '0.0.0.0', () => {
   console.log(`[backend] listening on :${config.port}  (dashboard: http://localhost:${config.port}/dashboard)`);
 });
 

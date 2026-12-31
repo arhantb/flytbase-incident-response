@@ -11,6 +11,7 @@ export interface SocketDeps {
   retained: RetainedStore;
   onCommand: (cmd: Command) => Promise<CommandAck>;
   onSimStatus: (connected: boolean) => void;
+  onSample?: (message: PublishMessage, sequence: number, sourceAt: number) => void;
   /** Set after construction so the controller can kick sockets through the hub. */
   faults?: () => FaultController | undefined;
 }
@@ -27,18 +28,25 @@ export function attachSocket(httpServer: HttpServer, deps: SocketDeps): SocketHu
   const io = new Server(httpServer, { cors: { origin } });
 
   const faults = () => deps.faults?.();
+  let sequence = 0;
 
   const publish = (msg: PublishMessage) => {
+    const order = ++sequence;
+    const sourceAt = msg.sourceAt ?? Date.now();
     const f = faults();
     if (f?.shouldDrop(msg.topic)) return;
     if (!msg.topic.endsWith('/alerts')) deps.retained.set(msg.topic, msg.payload);
-    const emit = () => io.of('/').to(msg.topic).emit(msg.topic, msg.payload);
+    const emit = () => {
+      deps.onSample?.(msg, order, sourceAt);
+      io.of('/').to(msg.topic).emit(msg.topic, msg.payload);
+    };
     const delay = f?.delayFor() ?? 0;
     if (delay > 0) setTimeout(emit, delay);
     else emit();
   };
 
-  io.of('/').use((_socket, next) => {
+  io.of('/').use((socket, next) => {
+    if (socket.handshake.headers['x-incident-entry'] === '1') return next(new Error('operator connection required'));
     if (faults()?.socketRefused()) return next(new Error('unavailable'));
     next();
   });

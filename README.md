@@ -4,7 +4,8 @@ A small drone cockpit that runs on your laptop with one command. It has a live
 map with docks and drones, a telemetry panel, a video feed, and a simulator that
 produces all of the data. You build your feature on top of it.
 
-Everything runs in Docker. You do not need Node, npm or any account or API key.
+The default Docker setup needs no Node, npm, account, or API key. Windows also
+has a [native setup](video/README.md#native-windows).
 
 Two pages:
 
@@ -50,7 +51,7 @@ The first run builds the images and takes a few minutes. When the log says
 `Watch enabled`, open http://localhost:4010. Leave that terminal running: it
 also syncs your code edits into the containers (section 5). Stop with `Ctrl+C`.
 
-Have Node 20 and prefer running without Docker? See [Running without Docker](#running-without-docker).
+For the npm or native Windows setup, see [Running without Docker](#running-without-docker).
 
 ## 3. Check it works
 
@@ -181,8 +182,9 @@ Each folder has its own README with more detail.
 
 ## Running without Docker
 
-If you already have Node 20, the backend, simulator and frontend can run with
-npm. Only the video server stays in Docker.
+On Windows, [run the full stack with standalone MediaMTX and FFmpeg](video/README.md#native-windows).
+
+To run the backend, simulator and frontend with npm and keep video in Docker:
 
 ```bash
 npm install
@@ -192,5 +194,5 @@ npm run dev
 
 `npm run dev` starts all three with colour-coded logs. The cockpit is then on
 http://localhost:5173 and the control panel on http://localhost:4000/dashboard.
-Hot reload works the same way. If the video tile says `off`, the video
-container is not running.
+Hot reload works the same way. To work without a video server, skip the
+`docker compose` command and set `VIDEO_AUTOSTART=false` before starting npm.

@@ -84,7 +84,7 @@ function groundHeight(viewer: Cesium.Viewer, cache: Map<string, number>, key: st
 }
 
 /** Viewer options mirrored from the monorepo's cesium-map-service defaults. */
-function viewerOptions(): Cesium.Viewer.ConstructorOptions {
+export function viewerOptions(withImagery = true): Cesium.Viewer.ConstructorOptions {
   return {
     animation: false,
     timeline: false,
@@ -113,11 +113,11 @@ function viewerOptions(): Cesium.Viewer.ConstructorOptions {
       allowTextureFilterAnisotropic: false,
       webgl: { powerPreference: 'high-performance', alpha: false, failIfMajorPerformanceCaveat: false },
     },
-    baseLayer: new Cesium.ImageryLayer(createImageryProvider(config.mapTiles)),
+    baseLayer: withImagery ? new Cesium.ImageryLayer(createImageryProvider(config.mapTiles)) : false,
   };
 }
 
-function tuneScene(viewer: Cesium.Viewer): void {
+export function tuneScene(viewer: Cesium.Viewer): void {
   const { scene } = viewer;
   scene.terrainProvider = new Cesium.EllipsoidTerrainProvider();
   scene.globe.tileCacheSize = 1000;

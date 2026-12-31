@@ -35,11 +35,11 @@ The backend also auto-starts a stream for every drone at boot (`VIDEO_AUTOSTART=
 
 ## Add another path by hand
 
-The API port 9997 is not published by compose. From inside the container network:
+Compose publishes API port 9997 on host loopback. From inside the container network:
 
 ```bash
 docker compose exec backend wget -qO- --post-data \
-  '{"runOnInit":"ffmpeg -re -stream_loop -1 -i /samples/sample-1.mp4 -an -c:v copy -f rtsp rtsp://localhost:$RTSP_PORT/$MTX_PATH","runOnInitRestart":true}' \
+  '{"runOnInit":"ffmpeg -re -stream_loop -1 -i /samples/sample-1.mp4 -an -c:v copy -f rtsp -rtsp_transport tcp rtsp://localhost:$RTSP_PORT/$MTX_PATH","runOnInitRestart":true}' \
   --header 'content-type: application/json' http://video:9997/v3/config/paths/add/my-camera
 ```
 
@@ -56,3 +56,77 @@ video stays black even though the WHEP handshake succeeds.
 
 If you open the frontend from another machine, add that machine-facing IP of the
 Docker host to `webrtcAdditionalHosts` and set `WHEP_URL` accordingly.
+
+## Native Windows
+
+Use the [standalone MediaMTX v1.21.0 Windows x64 release](https://github.com/bluenviron/mediamtx/releases/tag/v1.21.0)
+and an [FFmpeg Windows essentials build](https://www.gyan.dev/ffmpeg/builds/).
+Put the executables on `PATH`, pass their paths as `-MediaMtx` and `-FFmpeg`,
+or extract the archives into `.native-video/mediamtx` and `.native-video/ffmpeg`
+in the repo. The launcher searches those directories for `mediamtx.exe` and
+`ffmpeg.exe`, including nested folders. Keep them outside Git.
+
+From the repository root in Command Prompt, stop any existing dev run with
+**Ctrl+C**, then run:
+
+```bat
+npm.cmd ci
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File video\start-native.ps1
+```
+
+Run `npm.cmd ci` once per checkout or after the lockfile changes. The launcher
+starts the app in the background, waits for the simulator and its video
+publishers, and prints the cockpit URL (normally `http://localhost:5173`).
+The control panel is at `http://localhost:4000/dashboard`. To shut down the
+managed app and video processes:
+
+```bat
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File video\stop-native.ps1
+```
+
+MediaMTX loads the same `mediamtx.yml` as the container. On Windows its listeners
+bind to loopback, including API port 9997, RTSP port 8554, WHEP port 8889, and
+WebRTC media port 8189 (UDP and TCP). The launcher disables MoQ and runs MediaMTX
+from `video/` so its FFmpeg hooks can open the relative `samples/sample-N.mp4` paths. The backend hands
+FFmpeg the configured RTSP address and selects TCP for publishing. Drone streams
+still use the same per-drone WHEP URLs and the same backend controls for video
+on/off and fault injection. The cockpit retains a recent decoded image during a
+reconnect and returns to live when fresh frames arrive. Startup logs are in `.native-video/app.log` and
+`.native-video/mediamtx.log`, with separate `*.err.log` files.
+
+### Browser verification
+
+With Chrome installed and the native stack running, run this from the repo
+root. Pass the cockpit URL printed by the launcher. To use Edge, first run
+`set "PLAYWRIGHT_BROWSER_CHANNEL=msedge"` in Command Prompt.
+
+```bat
+npm.cmd --prefix .native-video install --no-package-lock --no-audit --no-fund playwright-core@1.66.1
+node video\verify-native.cjs http://localhost:5173/
+```
+
+The check runs the cockpit in a headless browser, switches among all four drones,
+injects a 12-second freeze on Drone 1, waits for automatic recovery, and toggles
+that feed off and back on. Each playback assertion checks the expected WHEP
+response, advancing frame timestamps, presented frame count, and decoded image
+changes.
+Screenshots and measured values are saved in `.native-video/evidence/`.
+
+### Windows test results
+
+Verified on Windows x64 with Node 20.17.0, MediaMTX 1.21.0, FFmpeg 9.1
+essentials, and headless Chrome 159.0.8154.113. FFprobe reported that all four
+bundled clips contain a single 30-second H.264 video stream at 1280×720 and
+25 fps.
+
+| Check | Observed result |
+| --- | --- |
+| Playback and switching | Drone 1 → 2 → 3 → 4 → 1. Each matching WHEP POST returned HTTP 201, and Chrome presented advancing 1280×720 frames with changing pixels. |
+| Freeze | The 12-second fault stopped Drone 1's publisher. The reconnecting tile held a visible aerial image with an identical pixel hash across the 1.1-second observation window. |
+| Automatic recovery | Fresh video was verified 19.6 seconds after triggering the fault, including the 12-second fault and the WHEP reconnect. The tile returned to live without a refresh. |
+| Video on/off | The tile showed off and removed its video element, then resumed presenting Drone 1 frames after video was turned back on. |
+| Shutdown and restart | The stop script removed the managed app, MediaMTX, and FFmpeg processes, freed their listening ports, and a clean start brought all four publishers back. |
+
+The repository checks `npm.cmd run typecheck` and `npm.cmd test` passed,
+including all 36 unit tests. The reference run saved `browser-results.json` and screenshots for all four drones,
+the freeze, recovery, and video off under `.native-video/evidence/`.

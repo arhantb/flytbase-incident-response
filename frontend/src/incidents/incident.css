@@ -1,0 +1,29 @@
+.incident { max-width: 1500px; min-height: 100vh; margin: auto; padding: 1rem; overflow-wrap: anywhere; }
+.incident-home { max-width: 35rem; }
+.incident h1, .incident h2, .incident h3, .incident h4 { margin: 0.5rem 0; }
+.incident p { margin: 0.45rem 0; }
+.incident a { color: #92c9ff; }
+.incident-header, .incident-toolbar, .incident-coordinates { display: flex; align-items: end; gap: 0.65rem; flex-wrap: wrap; }
+.incident-header { justify-content: space-between; align-items: center; }
+.incident-form, .incident-invites { display: grid; gap: 0.6rem; margin-block: 0.75rem; }
+.incident label { display: block; }
+.incident input:not([type=checkbox]), .incident select, .incident textarea { display: block; width: 100%; min-height: 2.7rem; }
+.incident button, .incident input, .incident select, .incident textarea { padding: 0.45rem; border-radius: 0.35rem; border: 1px solid #718197; color: #eef5ff; background: #182636; font: inherit; }
+.incident button { min-height: 2.65rem; cursor: pointer; }
+.incident button:disabled { opacity: 0.6; }
+.incident button:focus-visible, .incident input:focus-visible, .incident select:focus-visible, .incident textarea:focus-visible { outline: 2px solid #8ac9ff; outline-offset: 2px; }
+.incident fieldset { min-width: 0; }
+.incident fieldset label { min-height: 2.3rem; display: flex; align-items: center; gap: 0.55rem; }
+.incident-grid { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr) minmax(0, 1fr); align-items: start; gap: 0.75rem; margin-block: 1rem; }
+.incident-grid > section, .incident > section { border: 1px solid #455669; padding: 0.65rem; border-radius: 0.4rem; }
+.incident-map { position: relative; height: clamp(17rem, 45vh, 31rem); background: #23384a; }
+.incident-map-canvas { position: absolute; inset: 0; }
+.incident-video { margin-block: 0.5rem; }
+.incident-telemetry dl > div { display: flex; gap: 0.5rem; justify-content: space-between; }
+.incident-telemetry dd { margin: 0; }
+.incident-history { max-height: 25rem; overflow: auto; }
+.incident article { border-top: 1px solid #526379; padding: 0.4rem; }
+.incident article.incident-urgent { border-inline-start: 4px solid #f4a663; }
+.incident-photo { max-width: 100%; max-height: 16rem; }
+@media (max-width: 950px) { .incident-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 650px) { .incident-grid { grid-template-columns: minmax(0, 1fr); } }

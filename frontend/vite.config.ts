@@ -14,7 +14,19 @@ const cesiumBuildPath = path.join(cesiumBuildRootPath, 'Cesium/');
 
 export default defineConfig({
   plugins: [react(), cesium({ cesiumBuildRootPath, cesiumBuildPath })],
-  server: { port: 5173 },
+  server: {
+    port: 5173,
+    proxy: {
+      '/api/incidents': { target: 'http://127.0.0.1:4000', changeOrigin: false },
+      '/incidents-socket': {
+        target: 'http://127.0.0.1:4000',
+        ws: true,
+        changeOrigin: false,
+        headers: { 'x-incident-entry': '1' },
+        rewrite: path => path.replace(/^\/incidents-socket/, '/socket.io'),
+      },
+    },
+  },
   test: {
     environment: 'jsdom',
     globals: true,

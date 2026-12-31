@@ -10,15 +10,19 @@ export function VideoTile() {
   const droneId = device?.type === 'drone' ? device.id : device?.droneId;
   const video = useTelemetryStore((s) => (droneId ? s.data[droneId]?.video : undefined));
   const videoRef = useRef<HTMLVideoElement>(null);
-  const [state, setState] = useState<WhepState>('connecting');
+  const frameRef = useRef<HTMLCanvasElement>(null);
+  const [playback, setPlayback] = useState<{ url: string; state: WhepState }>();
 
   const enabled = video?.enabled === true && !!video.url;
+  const url = enabled ? video.url : undefined;
+  const state = playback?.url === url ? playback?.state ?? 'connecting' : 'connecting';
 
   useEffect(() => {
     const el = videoRef.current;
-    if (!enabled || !el || !video?.url) return;
-    return playWhep(video.url, el, setState);
-  }, [enabled, video?.url]);
+    const frame = frameRef.current;
+    if (!url || !el || !frame) return;
+    return playWhep(url, el, frame, (state) => setPlayback({ url, state }));
+  }, [url]);
 
   const label = !enabled ? 'off' : state === 'playing' ? 'live' : state;
 
@@ -30,16 +34,26 @@ export function VideoTile() {
           {label}
         </span>
       </div>
-      {enabled ? (
-        <video
-          data-testid={TESTIDS.videoPlayer}
-          data-state={state}
-          ref={videoRef}
-          autoPlay
-          muted
-          playsInline
-          className="video-player"
-        />
+      {url ? (
+        <div className="video-surface" key={url}>
+          <video
+            data-testid={TESTIDS.videoPlayer}
+            data-state={state}
+            ref={videoRef}
+            autoPlay
+            muted
+            playsInline
+            className="video-player"
+          />
+          <canvas
+            ref={frameRef}
+            className="video-freeze-frame"
+            width={640}
+            height={360}
+            hidden={state !== 'reconnecting'}
+            aria-hidden="true"
+          />
+        </div>
       ) : (
         <div className="video-placeholder" data-testid={TESTIDS.videoPlayer} data-state="off">
           Video off

@@ -48,7 +48,8 @@ export class Publisher {
 
   publish(messages: PublishMessage[]): void {
     if (!this.socket.connected) return;
-    for (const m of messages) this.socket.emit(SIM_EVENTS.PUBLISH, m);
+    const sourceAt = Date.now();
+    for (const m of messages) this.socket.emit(SIM_EVENTS.PUBLISH, { ...m, sourceAt });
   }
 
   close(): void {

@@ -10,6 +10,8 @@ import { SimClient } from './control/sim-client.js';
 import { VideoController } from './control/video.js';
 import { RetainedStore } from './socket/retained.js';
 import { attachSocket } from './socket/server.js';
+import { IncidentService } from './incidents/service.js';
+import { incidentRoutes } from './incidents/routes.js';
 
 export interface AppOptions {
   simSharedSecret: string;
@@ -20,6 +22,7 @@ export interface AppOptions {
   videoRtspInternal: string;
   videoWhepPublicUrl: string;
   videoSampleFiles: string[];
+  incident?: { path: string; ownerKey: string };
 }
 
 const publicDir = join(dirname(fileURLToPath(import.meta.url)), '..', 'public');
@@ -32,6 +35,7 @@ export function createApp(opts: AppOptions) {
   const startedAt = Date.now();
   let simConnected = false;
   let faults: FaultController | undefined;
+  const incidents = opts.incident ? new IncidentService(opts.incident.path, opts.orgId) : undefined;
 
   const hub = attachSocket(httpServer, {
     simSharedSecret: opts.simSharedSecret,
@@ -46,7 +50,9 @@ export function createApp(opts: AppOptions) {
     },
     onSimStatus: (connected) => {
       simConnected = connected;
+      incidents?.setSource(connected);
     },
+    onSample: (message, sequence, sourceAt) => incidents?.sample(message, sequence, sourceAt),
     faults: () => faults,
   });
 
@@ -66,6 +72,10 @@ export function createApp(opts: AppOptions) {
     droneIds: async () => (await sim.devices()).filter((d) => d.type === 'drone').map((d) => d.id),
   });
 
+  if (incidents && opts.incident) app.use('/api/incidents', incidentRoutes({
+    service: incidents, io: hub.io, ownerKey: opts.incident.ownerKey,
+    devices: () => sim.devices(), mediaUrl: opts.videoWhepPublicUrl,
+  }));
   app.use(cors({ origin: opts.corsOrigin.includes('*') ? '*' : opts.corsOrigin }));
   app.use(express.json());
   app.use((req, _res, next) => {
