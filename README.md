@@ -25,7 +25,7 @@ Browser checks exercised guest revocation, identity after refresh and review aft
 - I kept incident events in a local append-only journal. The server can rebuild the record on restart. This avoids a database dependency for the demo, but replay costs grow with the log.
 - I ran MediaMTX and FFmpeg directly on Windows to use the local setup without spending time configuring Docker or WSL. FFmpeg loops clips into MediaMTX over RTSP. The backend manages the stream paths and proxies incident WHEP setup. MediaMTX sends video over WebRTC. The launcher depends on locally installed executables. The demo uses four simulated drones and mocked participant locations.
 
-## How I used AI agents
+## Working with AI agents
 
 I mapped the requirements and set acceptance checks for the incident lifecycle, shared map, media, collaboration, history and testing. The implementation agent made the changes. I kept the browser tester separate. It had the requirements and the running app, while the maintainer applied one deliberate defect at a time. I used opaque run IDs so the tester could save its verdict before learning which defect was active.
 
@@ -33,7 +33,7 @@ Running the app exposed two integration issues. Valid create requests failed whe
 
 ![My decisions, the implementation agent, the independent tester and the blind test sequence](docs/diagrams/agent-testing.png)
 
-## How the tester decides what is correct
+## What the tester checks
 
 The requirements define what users should be able to do. Simulator state gives the tester an outside reference for drone readings. Its actions provide known inputs, such as the selected drone and a message’s intended recipient. It then checks what each browser displays, including what an excluded guest can see. A passing run supports those observations for the cases exercised. For instance, matching coordinates does not establish that the map marker is drawn in the right place.
 
