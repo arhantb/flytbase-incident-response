@@ -31,62 +31,45 @@ The diagram is available as an [editable Excalidraw file](docs/approach.excalidr
 - Share points, lines, areas, messages and small photos. Send messages to
   everyone or selected participants and acknowledge them.
 
-## Run on Windows
+## Run locally on Windows
 
-You'll need Node.js, standalone MediaMTX and FFmpeg. You don't need Docker or
-WSL. I ran the stack on Windows x64 with Node 20.17.0,
-MediaMTX 1.21.0 and FFmpeg 9.1. The currently locked Cesium packages declare a
-Node 22 minimum, so Node 22 or later is the compatible choice for a new setup.
-Map tiles require an internet connection.
+I ran the entire project natively on Windows, without Docker or WSL.
 
-1. Clone this repository and enter it.
-2. Install dependencies with `npm.cmd ci`.
-3. Install or extract MediaMTX and FFmpeg as described in the
-   [native video setup](video/README.md#native-windows).
-4. Start the stack from Command Prompt:
+**Prerequisites:** Node.js 22+, MediaMTX and FFmpeg.
 
-   ```bat
-   powershell.exe -NoProfile -ExecutionPolicy Bypass -File video\start-native.ps1
-   ```
+```bash
+git clone https://github.com/arhantb/flytbase-incident-response.git
+cd flytbase-incident-response
+npm.cmd ci
+```
 
-The script prints the cockpit URL. With the default ports, the pages are:
+Follow the [video setup guide](video/README.md#native-windows) before starting.
 
-| Page | Address | Purpose |
-| --- | --- | --- |
-| Incident response | http://localhost:5173/incidents | Create or join an incident |
-| Cockpit | http://localhost:5173/ | View the simulator and drone feeds |
-| Control panel | http://localhost:4000/dashboard | Take off, land, change video and inject faults |
+```bat
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File video\start-native.ps1
+```
 
-To stop the managed processes:
+| Page | URL |
+| --- | --- |
+| Incident response | [http://localhost:5173/incidents](http://localhost:5173/incidents) |
+| Drone cockpit | [http://localhost:5173](http://localhost:5173) |
+| Simulator controls | [http://localhost:4000/dashboard](http://localhost:4000/dashboard) |
+
+To stop:
 
 ```bat
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File video\stop-native.ps1
 ```
 
-The setup uses ports 4000, 4100, 5173, 8554, 8889, 9997 and 8189 (TCP and
-UDP). Vite may choose another frontend port if 5173 is busy. Use the address
-printed at startup. See the [video guide](video/README.md#native-windows) for
-executable paths, logs and video troubleshooting.
-
 ## Try an incident
 
-1. Open the incident response page. The startup script creates a local operator
-   key in `.native-video/incident-owner.key`. Read that file and enter its
-   value in the **Operator key** field. Keep the key private.
-2. Enter an owner name and incident name, choose the drones, and create the
-   incident.
-3. Create a guest invitation and open the link in another browser profile or
-   private window. Join with a name. A separate reviewer invitation can be
-   used after the incident closes.
-4. Share a location, add an annotation or send a message. Use the control
-   panel to change drone state or inject a video freeze.
-5. Close the incident as owner. The owner and an invited reviewer can open the
-   read-only record.
-
-The native setup binds the backend and media services to loopback, and guest
-links use the address in the browser. This supports separate browser sessions
-on the same machine. Access from another device requires additional network
-and security configuration.
+1. Create an incident using the operator credentials.
+2. Open the invitation link in a separate browser profile.
+3. Switch drones and observe the map, telemetry and video.
+4. Share a point or send a private message.
+5. Inject a video freeze from the control panel.
+6. Observe the freshness indicator and recovery.
+7. Close the incident and review its history.
 
 ## Tests and current limits
 

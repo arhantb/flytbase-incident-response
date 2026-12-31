@@ -59,12 +59,30 @@ Docker host to `webrtcAdditionalHosts` and set `WHEP_URL` accordingly.
 
 ## Native Windows
 
+Node.js 22 or newer meets the minimum declared by the locked Cesium packages.
+The stack was exercised on Windows x64 with Node 20.17.0, MediaMTX 1.21.0
+and FFmpeg 9.1. Map tiles require an internet connection.
+
 Use the [standalone MediaMTX v1.21.0 Windows x64 release](https://github.com/bluenviron/mediamtx/releases/tag/v1.21.0)
 and an [FFmpeg Windows essentials build](https://www.gyan.dev/ffmpeg/builds/).
 Put the executables on `PATH`, pass their paths as `-MediaMtx` and `-FFmpeg`,
 or extract the archives into `.native-video/mediamtx` and `.native-video/ffmpeg`
 in the repo. The launcher searches those directories for `mediamtx.exe` and
 `ffmpeg.exe`, including nested folders. Keep them outside Git.
+
+After starting, the script creates the operator key in
+`.native-video/incident-owner.key`. In Command Prompt, run the following
+from the repository root, then enter the displayed value in the incident
+page's **Operator key** field:
+
+```bat
+type .native-video\incident-owner.key
+```
+
+Keep this key private. Create an incident with an owner name and incident
+name, then use **Create guest invite** to get a link for another browser
+profile. Create a reviewer invite before closing the incident, and use it
+after closure to view the record.
 
 From the repository root in Command Prompt, stop any existing dev run with
 **Ctrl+C**, then run:
@@ -83,6 +101,18 @@ managed app and video processes:
 ```bat
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File video\stop-native.ps1
 ```
+
+The stack uses ports 4000, 4100, 5173, 8554, 8889, 9997 and 8189 (TCP and
+UDP). If Vite chooses a different frontend port because 5173 is busy, use the
+URL printed at startup. If another required port is occupied, stop the
+existing process before starting. The native backend and media services bind
+to loopback, so use separate browser sessions on the same machine. Another
+device requires additional network and security configuration.
+
+If video is unavailable, check `.native-video/app.log`,
+`.native-video/mediamtx.log` and their corresponding `*.err.log` files.
+Confirm both executables are available and use the control panel to start the
+feed. If the map is blank, check the internet connection for map tiles.
 
 MediaMTX loads the same `mediamtx.yml` as the container. On Windows its listeners
 bind to loopback, including API port 9997, RTSP port 8554, WHEP port 8889, and
