@@ -97,4 +97,5 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File video\stop-native.ps1
 
 [Live Incident Response · Design document](https://docs.google.com/document/d/11zoAnDMGa0AqveEkpYVhqOjqyvzw1CYgeWPyjbLA85c/edit)
 
-The four diagrams have editable [Excalidraw sources](docs/diagrams).
+The original starter repository is
+[FlytBaseAILabs/flytbase-ahc-swe-qa-hackathon](https://github.com/FlytBaseAILabs/flytbase-ahc-swe-qa-hackathon).
