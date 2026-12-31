@@ -11,7 +11,7 @@ panel.
 
 ## How I approached it
 
-![A hand-drawn overview of the approach, from understanding the incident to testing and reporting gaps.](docs/approach.svg)
+![A sketch of the problem, what I reused, how I tested it, and what is still open.](docs/approach.svg)
 
 I kept the starter's map, simulator and video and built the incident room
 around them. For testing, I used separate browser sessions and compared what
