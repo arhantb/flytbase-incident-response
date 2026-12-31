@@ -1,8 +1,8 @@
 # Live Incident Response
 
-## What I built
+## The incident room
 
-Imagine a warehouse fire. The drone operator can see the roof and access roads, while the crew on the ground can flag a blocked entrance. I built a local incident room so the owner can bring both groups into the same map, and a reviewer can see what they shared after the incident closes. A clear picture from a frozen feed could send someone toward a route that is no longer safe. An old drone position can cause the same kind of mistake.
+Imagine a warehouse fire. The drone operator can see the roof and access roads, while the crew on the ground can flag a blocked entrance. The incident room gives both groups a shared map and leaves a record for the reviewer. A frozen feed can still look clear, and an old drone position can send someone toward a route that is no longer safe.
 
 ## How it works
 
@@ -21,15 +21,15 @@ Browser checks exercised guest revocation, identity after refresh and review aft
 
 ![Simulator, operator cockpit, incident backend, local journal and separate video path](docs/diagrams/architecture.png)
 
-- I reused the React and Cesium frontend and the Express and Socket.IO backend. The simulator publishes telemetry over Socket.IO. The existing cockpit uses the control API, while the incident module handles permissions and sends room snapshots and telemetry to participants. This kept the number of services down. A backend failure affects every room, and Cesium adds work for phones.
-- I kept incident events in a local append-only journal. The server can rebuild the record on restart. This avoids a database dependency for the demo, but replay costs grow with the log.
-- I ran MediaMTX and FFmpeg directly on Windows to use the local setup without spending time configuring Docker or WSL. FFmpeg loops clips into MediaMTX over RTSP. The backend manages the stream paths and proxies incident WHEP setup. MediaMTX sends video over WebRTC. The launcher depends on locally installed executables. The demo uses four simulated drones and mocked participant locations.
+- Reusing the starter’s React and Cesium frontend and Express and Socket.IO backend kept the number of services down. The simulator publishes telemetry over Socket.IO. The cockpit uses the control API. The incident module handles permissions and sends room snapshots and telemetry to participants. A backend failure affects every room, and Cesium adds work for phones.
+- The server appends incident events to a local journal and uses it to rebuild the record on restart. This avoids a database dependency for the demo, but replay costs grow with the log.
+- Running MediaMTX and FFmpeg directly on Windows kept setup to locally installed executables. FFmpeg loops clips into MediaMTX over RTSP. The backend manages the stream paths and proxies incident WHEP setup. MediaMTX sends video over WebRTC. The demo uses four simulated drones and mocked participant locations.
 
 ## Working with AI agents
 
-I mapped the requirements and set acceptance checks for the incident lifecycle, shared map, media, collaboration, history and testing. The implementation agent made the changes. I kept the browser tester separate. It had the requirements and the running app, while the maintainer applied one deliberate defect at a time. I used opaque run IDs so the tester could save its verdict before learning which defect was active.
+I set acceptance checks for the incident lifecycle, shared map, media, collaboration, history and testing. The implementation agent made the changes. A separate browser tester used the requirements and the running app, while the maintainer applied one deliberate defect at a time. Run IDs gave the tester a way to record its verdict before learning which defect was active.
 
-Running the app exposed two integration issues. Valid create requests failed when the proxy rewrote the host, and video could be missing when its announcement arrived before the drone list. The implementation agent fixed both. I used Codex (gpt-6.1-terra for the assignment work) to guide implementation and test investigation, and Playwright for the browser checks.
+Running the app exposed two integration issues. Valid create requests failed when the proxy rewrote the host, and video could be missing when its announcement arrived before the drone list. The implementation agent fixed both. Codex (gpt-6.1-terra) supported implementation and test investigation. Playwright ran the browser checks.
 
 ![My decisions, the implementation agent, the independent tester and the blind test sequence](docs/diagrams/agent-testing.png)
 
@@ -57,7 +57,7 @@ The tester caught all three injected defects. No L1 mutation was tested. The **e
 
 ## Known limitations
 
-Direct access to the local MediaMTX endpoint can bypass incident authorization. Termination of already-playing media sessions remains unverified. I used this as a local prototype. Clip identity after switching, calibrated map placement, out-of-order telemetry and complete incident history still need verification. The freeze test also produced inconsistent pixel measurements. Broader responsive, performance, long-running and accessibility checks remain open.
+This is a local prototype. Direct access to the local MediaMTX endpoint can bypass incident authorization. Termination of already-playing media sessions remains unverified. Clip identity after switching, calibrated map placement, out-of-order telemetry and complete incident history still need verification. The freeze test also produced inconsistent pixel measurements. Broader responsive, performance, long-running and accessibility checks remain open.
 
 ## Running locally
 
